@@ -92,11 +92,9 @@ public class JwtTokenProvider {
 
             return bearerToken.substring("Bearer ".length());
 
-        } else {
-
-            throw new InvalidJwtAuthenticationException("Invalid JWT token");
-
         }
+
+        return null;
 
     }
 

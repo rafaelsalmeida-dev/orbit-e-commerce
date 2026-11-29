@@ -149,8 +149,13 @@ public class User implements UserDetails {
         this.enabled = enabled;
     }
 
-    public Set<Role> getRoles() {
-        return roles;
+    public List<String> getRoles() {
+        List<String> userRoles = new ArrayList<>();
+        for(Role role: roles) {
+            userRoles.add(role.getName());
+        }
+
+        return userRoles;
     }
 
     public void setRoles(Set<Role> roles) {

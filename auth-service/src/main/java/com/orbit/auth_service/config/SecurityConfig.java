@@ -37,18 +37,16 @@ public class SecurityConfig {
 
         return http.
                 httpBasic(AbstractHttpConfigurer::disable)
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                )
+                .csrf(AbstractHttpConfigurer::disable)
                                 .addFilterBefore(customFilter, UsernamePasswordAuthenticationFilter.class)
                                         .sessionManagement(
                                                 session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                                         )
 
                 .authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests.requestMatchers(
-                        "/auth/login",
-                        "/auth/signUp",
-                        "/auth/refresh/**",
+                        "/api/v1/auth/login",
+                        "/api/v1/auth/signUp",
+                        "/api/v1/auth/refresh/**",
                         "/swagger-ui/**",
                         "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
