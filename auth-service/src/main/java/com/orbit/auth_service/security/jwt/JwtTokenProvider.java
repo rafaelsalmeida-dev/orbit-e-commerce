@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -62,6 +63,26 @@ public class JwtTokenProvider {
         String accessToken = getAccessToken(email, roles, now, validity);
         String refreshToken = getRefreshToken(email, now);
         return new TokenDto(email, true, now, validity, accessToken, refreshToken);
+
+    }
+
+    public TokenDto refreshToken(String refreshToken) {
+
+        if(containsBearer(refreshToken)) {
+            refreshToken = refreshToken.substring("Bearer ".length());
+        }
+
+        DecodedJWT decodedJWT = decodedRefreshToken(refreshToken);
+
+        String email = decodedJWT.getSubject();
+
+        UserDetails userDetails = this.userDetailsService.loadUserByUsername(email);
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return createAccessToken(email, roles);
+
 
     }
 
@@ -131,13 +152,17 @@ public class JwtTokenProvider {
         return verifier.verify(token);
     }
 
-    private void decodedRefreshToken(String token) {
-        JWTVerifier verifier = JWT.require(algorithm)
-                .withIssuer(issuer)
-                .withClaim("token_type", "refresh")
-                .build();
+    private DecodedJWT decodedRefreshToken(String token) {
+        try {
+            JWTVerifier verifier = JWT.require(algorithm)
+                    .withIssuer(issuer)
+                    .withClaim("token_type", "refresh")
+                    .build();
 
-        verifier.verify(token);
+            return verifier.verify(token);
+        } catch (JWTVerificationException e) {
+            throw new InvalidJwtAuthenticationException("Expired or invalid refresh token.");
+        }
     }
 
     private String getRefreshToken(String email, Date now) {
